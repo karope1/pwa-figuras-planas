@@ -1,0 +1,27 @@
+{
+  "name": "PWA Figuras Planas — UTP0153037",
+  "short_name": "Figuras Planas",
+  "description": "Aplicación educativa interactiva para calcular áreas de figuras planas basada en el Tema 13 de Matemáticas 6. Diseñada para niños de primaria.",
+  "lang": "es-MX",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#6A1B9A",
+  "background_color": "#f7f5fb",
+
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

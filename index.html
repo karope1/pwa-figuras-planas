@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PWA Figuras Planas — Equipo Morado (Sección con imágenes)</title>
+  <meta name="theme-color" content="#ff67b0" />
+  <meta name="description" content="Unidad 13 - Área de figuras planas. Versión final con secciones e imágenes." />
+  <style>
+    :root{
+      --pink:#ff67b0;
+      --pink-2:#ff92c5;
+      --sky:#7fe7ff;
+      --blue:#3ec7ff;
+      --sun:#fff18a;
+      --leaf:#8ff4b1;
+      --lav:#d9b7ff;
+      --card:#fff;
+      --radius:18px;
+      --shadow: 0 12px 30px rgba(78,24,82,0.12);
+      --text:#2b1530;
+      --accent-border: rgba(255,255,255,0.6);
+      --maxw:1100px;
+      --kid-font: "Comic Neue", "Comic Sans MS", system-ui, Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:var(--kid-font);color:var(--text);-webkit-font-smoothing:antialiased}
+    body{
+      min-height:100vh;
+      background: linear-gradient(180deg,#fff6fb,#fff9f2);
+      padding:14px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .app{
+      width:100%;
+      max-width:var(--maxw);
+      background:var(--card);
+      border-radius:22px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      border:6px solid rgba(255,255,255,0.6);
+    }
+
+    header{
+      background: linear-gradient(90deg,var(--pink),var(--blue));
+      color:white;
+      padding:16px 18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    header .title{font-weight:900;font-size:20px;letter-spacing:.6px}
+    header .sub{font-size:13px;opacity:.95}
+
+    .layout{display:flex;gap:18px;padding:18px}
+    nav{
+      width:260px;
+      min-width:200px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    nav .menu-card{
+      background:linear-gradient(180deg,#fff,#fff8ff);
+      border-radius:14px;padding:10px;border:3px solid var(--accent-border);
+      box-shadow:0 8px 20px rgba(0,0,0,0.06);
+    }
+    nav h3{margin:6px 0;font-size:16px;color:#3a0f3a;text-align:center}
+    .menu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .menu button{
+      display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:0;
+      background:linear-gradient(90deg,var(--pink-2),#ffd0ea);
+      color:#3a0f3a;font-weight:900;cursor:pointer;
+      box-shadow:0 8px 20px rgba(255,102,176,0.12);
+    }
+    .menu button.small{padding:8px;font-size:14px}
+    .menu button.ghost{background:linear-gradient(180deg,#fff,#fff);border:2px dashed rgba(200,100,170,0.12);font-weight:800}
+
+    .content{flex:1;min-height:420px}
+    .screen{
+      display:none;
+      background:linear-gradient(180deg,#fff,#fff8ff);
+      border-radius:14px;padding:14px;border:4px solid var(--accent-border);
+      box-shadow:0 10px 30px rgba(78,24,82,0.06);
+      min-height:360px;
+    }
+    .screen.active{display:block;animation:fadeIn .28s ease-out}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    .sect-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .sect-head h2{margin:0;font-size:20px;color:#4b2041}
+    .kw-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .kw{background:var(--pink-2);color:white;padding:6px 10px;border-radius:999px;font-weight:900;box-shadow:0 8px 20px rgba(255,102,176,0.12)}
+
+    /* image at top of each section */
+    .figure-img{
+      width:100%;
+      max-height:180px;
+      object-fit:cover;
+      border-radius:12px;
+      border:4px solid rgba(255,255,255,0.6);
+      box-shadow:0 10px 24px rgba(0,0,0,0.08);
+      display:block;
+      margin:12px 0;
+      background:linear-gradient(90deg,#fff,#fff8f8);
+    }
+
+    .calc-box{margin-top:8px;display:grid;grid-template-columns:1fr 260px;gap:12px}
+    .inputs{background:linear-gradient(180deg,#fff,#fff7ff);padding:12px;border-radius:12px;border:2px solid rgba(78,24,82,0.04)}
+    label{display:block;font-weight:900;margin:8px 0 4px}
+    input[type="number"], input[type="text"], textarea, select{
+      width:100%;padding:10px;border-radius:10px;border:2px solid rgba(0,0,0,0.06);font-size:15px;
+    }
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .btn-primary{background:linear-gradient(180deg,var(--pink),var(--pink-2));color:white;padding:10px;border-radius:10px;border:0;font-weight:900;cursor:pointer}
+    .btn-ghost{background:#fff;border:3px dashed rgba(180,100,170,0.08);padding:8px;border-radius:10px;color:var(--pink)}
+    .result{background:linear-gradient(90deg,#e7ffd9,#e5fff5);padding:12px;border-radius:12px;font-weight:900;color:#1b4b2f;margin-top:8px}
+
+    .aside{background:linear-gradient(180deg,#fff8ff,#fffef7);padding:12px;border-radius:12px;border:2px solid rgba(78,24,82,0.04)}
+    .aside button{display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:0;background:linear-gradient(180deg,#7fe7ff,#3ec7ff);font-weight:900;color:#083a46;cursor:pointer}
+
+    .history{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .hist-item{background:linear-gradient(180deg,#fff7ff,#ffffff);padding:8px;border-radius:10px;border:2px solid rgba(78,24,82,0.04);font-weight:800;color:#4b2041}
+
+    .footer{padding:12px;text-align:center;font-weight:900;color:#6b3b6b;background:linear-gradient(180deg,#fff,#fff);border-top:1px dashed rgba(78,24,82,0.04)}
+
+    @media (max-width:920px){
+      .layout{flex-direction:column;padding:12px}
+      nav{width:100%;display:flex;flex-direction:row;overflow:auto;gap:8px}
+      .menu button{flex:0 0 auto}
+      .calc-box{grid-template-columns:1fr}
+      .aside{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="PWA Figuras Planas con secciones">
+    <header>
+      <div>
+        <div class="title">PWA Figuras Planas</div>
+        <div class="sub">Unidad 13 — Aprende áreas jugando ✨</div>
+      </div>
+      <div style="text-align:right;color:white;font-weight:900">UTP0153037</div>
+    </header>
+
+    <div class="layout">
+      <nav aria-label="Menú de figuras">
+        <div class="menu-card">
+          <h3>Figuras</h3>
+          <div class="menu" id="menu">
+            <button data-screen="home" class="small">Inicio</button>
+            <button data-screen="rect">Rectángulo</button>
+            <button data-screen="square">Cuadrado</button>
+            <button data-screen="rhombus">Rombo</button>
+            <button data-screen="parallelogram">Romboide</button>
+            <button data-screen="triangle">Triángulo</button>
+            <button data-screen="circle">Círculo</button>
+            <button data-screen="polygon">Polígono</button>
+            <button data-screen="composed">Figura compuesta</button>
+            <button data-screen="unit13" class="ghost small">Unidad 13</button>
+          </div>
+        </div>
+
+        <div class="menu-card" style="margin-top:12px">
+          <h3>Acciones</h3>
+          <div class="menu">
+            <button id="readAll" class="small">Leer la pantalla</button>
+            <button id="clearHistoryNav" class="small btn-ghost">Borrar historial</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="content">
+        <!-- HOME -->
+        <section id="home" class="screen active">
+          <div class="sect-head">
+            <h2>Bienvenido</h2>
+            <div class="kw-row" aria-hidden="true"><div class="kw">Base</div><div class="kw">Altura</div><div class="kw">Lado</div></div>
+          </div>
+          <p style="font-weight:900;margin-top:12px">Pulsa una figura en el menú para abrir su sección. Cada sección tiene imagen grande, explicación corta, calculadora y voz para leer.</p>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-primary" data-screen="rect">Ir a Rectángulo</button>
+            <button class="btn-primary" data-screen="circle">Ir a Círculo</button>
+            <button class="btn-ghost" data-screen="unit13">Ver Unidad 13</button>
+          </div>
+        </section>
+
+        <!-- RECTÁNGULO -->
+        <section id="rect" class="screen" aria-labelledby="rectTitle">
+          <div class="sect-head">
+            <h2 id="rectTitle">Rectángulo</h2>
+            <div class="kw-row"><div class="kw">A = base × altura</div></div>
+          </div>
+
+          <!-- IMAGE (user-provided link for rectangle) -->
+          <img class="figure-img" alt="Imagen decorativa rectángulo" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fes.pinterest.com%2Fmariainf%2Ffigura-el-rect%25C3%25A1ngulo%2F&psig=AOvVaw0RNf1oznaC4XXWcFn8u6Ly&ust=1764623349324000&source=images&opi=89978449" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900;color:#5b2c6a">Explicación breve</div>
+              <p>Un rectángulo tiene lados opuestos iguales. Multiplica base por altura para obtener el área.</p>
+
+              <label for="r_b">Base (cm)</label>
+              <input id="r_b" type="number" step="any" placeholder="ej. 15">
+
+              <label for="r_h">Altura (cm)</label>
+              <input id="r_h" type="number" step="any" placeholder="ej. 10">
+
+              <div class="actions">
+                <button id="calcRect" class="btn-primary">Calcular</button>
+                <button id="egRect" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outRect" class="result" aria-live="polite">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras fáciles</div>
+              <div style="margin-top:8px">Base · Altura · Multiplicar · cm²</div>
+              <button id="readRect">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backRect" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- CUADRADO -->
+        <section id="square" class="screen" aria-labelledby="squareTitle">
+          <div class="sect-head">
+            <h2 id="squareTitle">Cuadrado</h2>
+            <div class="kw-row"><div class="kw">A = lado²</div></div>
+          </div>
+
+          <img class="figure-img" alt="Imagen decorativa cuadrado" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.freepik.es%2Fvector-premium%2Fcuadrado-lindo-al-estilo-dibujos-animados-geometria-ninos_84803584.htm&psig=AOvVaw1qcodeVWxQHSyAXWHxrMT-&ust=1764623557367000&source=images&opi=89978449" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900">Explicación breve</div>
+              <p>Cuatro lados iguales. Eleva el lado al cuadrado (lado × lado).</p>
+
+              <label for="s_l">Lado (cm)</label>
+              <input id="s_l" type="number" step="any" placeholder="ej. 6">
+
+              <div class="actions">
+                <button id="calcSquare" class="btn-primary">Calcular</button>
+                <button id="egSquare" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outSquare" class="result">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras</div>
+              <div style="margin-top:8px">Lado · Igual · Lado²</div>
+              <button id="readSquare">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backSquare" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ROMBO -->
+        <section id="rhombus" class="screen" aria-labelledby="rhombusTitle">
+          <div class="sect-head">
+            <h2 id="rhombusTitle">Rombo</h2>
+            <div class="kw-row"><div class="kw">A = (D × d) ÷ 2</div></div>
+          </div>
+
+          <img class="figure-img" alt="Imagen decorativa rombo" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.freepik.es%2Fvector-premium%2Frombos-lindos-al-estilo-dibujos-animados-geometria-ninos_94888466.htm&psig=AOvVaw29WtD-xQ-SHiQKAsTRsn7W&ust=1764623630356000&source=images&opi=89978449" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900">Explicación breve</div>
+              <p>Cuatro lados iguales. Usa las diagonales (D y d) para calcular el área.</p>
+
+              <label for="ro_D">Diagonal mayor (cm)</label>
+              <input id="ro_D" type="number" step="any">
+
+              <label for="ro_d">Diagonal menor (cm)</label>
+              <input id="ro_d" type="number" step="any">
+
+              <div class="actions">
+                <button id="calcRhom" class="btn-primary">Calcular</button>
+                <button id="egRhom" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outRhom" class="result">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras</div>
+              <div style="margin-top:8px">Diagonal · Mayor · Menor</div>
+              <button id="readRhom">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backRhom" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ROMBOIDE -->
+        <section id="parallelogram" class="screen" aria-labelledby="parTitle">
+          <div class="sect-head">
+            <h2 id="parTitle">Romboide</h2>
+            <div class="kw-row"><div class="kw">A = base × altura</div></div>
+          </div>
+
+          <img class="figure-img" alt="Imagen decorativa romboide" src="http://geometrianataliaandreaalbabotero.blogspot.com/2013/07/romboide.html" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900">Explicación breve</div>
+              <p>Como un rectángulo inclinado. Multiplica la base por la altura perpendicular.</p>
+
+              <label for="pa_b">Base (cm)</label>
+              <input id="pa_b" type="number" step="any">
+
+              <label for="pa_h">Altura (cm)</label>
+              <input id="pa_h" type="number" step="any">
+
+              <div class="actions">
+                <button id="calcPar" class="btn-primary">Calcular</button>
+                <button id="egPar" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outPar" class="result">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras</div>
+              <div style="margin-top:8px">Perpendicular · Altura</div>
+              <button id="readPar">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backPar" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TRIÁNGULO -->
+        <section id="triangle" class="screen" aria-labelledby="triTitle">
+          <div class="sect-head">
+            <h2 id="triTitle">Triángulo</h2>
+            <div class="kw-row"><div class="kw">A = (base × altura) ÷ 2</div></div>
+          </div>
+
+          <img class="figure-img" alt="Imagen decorativa triángulo" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.freepik.es%2Fvector-premium%2Fcaracter-forma-triangulo-vectorial-linda-figura-geometrica-basica-cara-lindo-personaje-forma-divertida-ninos-ninos-afiche-triangulo-escuela-jardin-infantes_68200124.htm&psig=AOvVaw3Zs04gv5y1LDYkb-https://www.google.com/imgres?imgurl=https%3A%2F%2Fimg.freepik.com%2Fvector-premium%2Ftriangulo-lindo-al-estilo-dibujos-animados-geometria-ninos_925930-344.jpg&tbnid=Pm-tUwrJZUj9vM&imgrefurl=https%3A%2F%2Fwww.freepik.es%2Fvector-premium%2Fcirculo-lindo-al-estilo-dibujos-animados-geometria-ninos_84803576.htm&docid=-K9uzd5bOvRzzM&w=550&h=626&q=CIRCULO%20estilo%20cartoon%20geometria&client=firefox-b-d" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900">Explicación breve</div>
+              <p>La mitad del rectángulo con la misma base y altura. Multiplica y divide entre 2.</p>
+
+              <label for="t_b">Base (cm)</label>
+              <input id="t_b" type="number" step="any">
+
+              <label for="t_h">Altura (cm)</label>
+              <input id="t_h" type="number" step="any">
+
+              <div class="actions">
+                <button id="calcTri" class="btn-primary">Calcular</button>
+                <button id="egTri" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outTri" class="result">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras</div>
+              <div style="margin-top:8px">Mitad · Triángulo · Altura</div>
+              <button id="readTri">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backTri" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- CÍRCULO -->
+        <section id="circle" class="screen" aria-labelledby="circTitle">
+          <div class="sect-head">
+            <h2 id="circTitle">Círculo</h2>
+            <div class="kw-row"><div class="kw">A = π × r²</div></div>
+          </div>
+
+          <img class="figure-img" alt="Imagen decorativa círculo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZsiGpuohKCsxnqOeQklA_UW_-qzkUfE2-xl1oh3fKfgmxm-1Dr_nFIggHTfUR05K66kQ&usqp=CAU" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900">Explicación breve</div>
+              <p>El radio es del centro a la orilla. Multiplica π por radio² para obtener el área.</p>
+
+              <label for="c_r">Radio (cm)</label>
+              <input id="c_r" type="number" step="any" placeholder="ej. 5">
+
+              <div class="actions">
+                <button id="calcCirc" class="btn-primary">Calcular</button>
+                <button id="egCirc" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outCirc" class="result">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras</div>
+              <div style="margin-top:8px">Radio · Diámetro · π</div>
+              <button id="readCirc">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backCirc" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- POLÍGONO -->
+        <section id="polygon" class="screen" aria-labelledby="polyTitle">
+          <div class="sect-head">
+            <h2 id="polyTitle">Polígono regular</h2>
+            <div class="kw-row"><div class="kw">A = (P × ap) ÷ 2</div></div>
+          </div>
+
+          <img class="figure-img" alt="Imagen decorativa polígono" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fes.pngtree.com%2Fso%2Fpol%25C3%25ADgono-de-dibujos-animados&psig=AOvVaw1c2d5jPzAfPenQdOTzcW77&ust=1764624804496000&source=images&opi=89978449" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900">Explicación breve</div>
+              <p>Perímetro es n × lado. Apotema va del centro al lado. Usa (P × ap) ÷ 2.</p>
+
+              <label for="poly_n">N° de lados (n)</label>
+              <input id="poly_n" type="number" step="1" placeholder="ej. 6">
+
+              <label for="poly_a">Lado (cm)</label>
+              <input id="poly_a" type="number" step="any" placeholder="ej. 4">
+
+              <label for="poly_ap">Apotema (cm)</label>
+              <input id="poly_ap" type="number" step="any" placeholder="ej. 3.5">
+
+              <div class="actions">
+                <button id="calcPoly" class="btn-primary">Calcular</button>
+                <button id="egPoly" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outPoly" class="result">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras</div>
+              <div style="margin-top:8px">Perímetro · Apotema</div>
+              <button id="readPoly">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backPoly" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- COMPUESTA -->
+        <section id="composed" class="screen" aria-labelledby="compTitle">
+          <div class="sect-head">
+            <h2 id="compTitle">Figura compuesta</h2>
+            <div class="kw-row"><div class="kw">Descomponer → Sumar</div></div>
+          </div>
+
+          <img class="figure-img" alt="Imagen decorativa figura compuesta" src="https://www.pinterest.com/pin/387942955386781654/" />
+
+          <div class="calc-box">
+            <div class="inputs">
+              <div style="font-weight:900">Explicación breve</div>
+              <p>Divide la figura en partes (rectángulos, triángulos, círculos) y suma las áreas.</p>
+
+              <label for="comp_list">Áreas parciales (ej: 12,5,3)</label>
+              <input id="comp_list" type="text" placeholder="ej. 12,5,3">
+
+              <div class="actions">
+                <button id="calcComp" class="btn-primary">Calcular total</button>
+                <button id="egComp" class="btn-ghost">Ejemplo</button>
+              </div>
+
+              <div id="outComp" class="result">Resultado aquí</div>
+            </div>
+
+            <aside class="aside">
+              <div style="font-weight:900">Palabras</div>
+              <div style="margin-top:8px">Sumar · Partes · Descomponer</div>
+              <button id="readComp">Leer</button>
+              <button class="btn-ghost" data-screen="home" id="backComp" style="margin-top:8px">Volver</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- UNIDAD 13 -->
+        <section id="unit13" class="screen" aria-labelledby="unit13Title">
+          <div class="sect-head">
+            <h2 id="unit13Title">Unidad 13 — Área de figuras planas</h2>
+            <div class="kw-row"><div class="kw">Rectángulo</div><div class="kw">Triángulo</div><div class="kw">Círculo</div></div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1;min-width:260px">
+              <div style="font-weight:900;color:#5b2c6a">¿Qué aprenderás?</div>
+              <ol style="margin-top:8px">
+                <li>Área del rectángulo y del cuadrado</li>
+                <li>Área del rombo y romboide</li>
+                <li>Área del triángulo</li>
+                <li>Polígonos regulares y círculo</li>
+                <li>Figuras compuestas (descomponer y sumar)</li>
+              </ol>
+
+              <div style="margin-top:12px;font-weight:900">Palabras clave</div>
+              <div class="kw-row" style="margin-top:8px">
+                <div class="kw">Base</div><div class="kw">Altura</div><div class="kw">Lado</div><div class="kw">Radio</div>
+              </div>
+
+              <div style="margin-top:12px;font-weight:900">Mini-ejemplo</div>
+              <p style="margin-top:6px">Foto: 15×10 cm → área = 150 cm². 4 fotos + sobra 90 → hoja = 690 cm².</p>
+            </div>
+
+            <div style="width:300px;min-width:240px">
+              <div style="background:linear-gradient(180deg,#fff8ff,#fffef7);padding:12px;border-radius:12px;border:2px solid rgba(78,24,82,0.04)">
+                <div style="font-weight:900">Actividades</div>
+                <ul style="margin-top:8px">
+                  <li>Calcular áreas con medidas dadas</li>
+                  <li>Descomponer una figura y practicar</li>
+                  <li>Guardar ejercicios en historial</li>
+                </ul>
+                <button id="readUnit13" style="margin-top:8px;background:linear-gradient(180deg,#ffd54f,#ffb300);padding:10px;border-radius:10px;border:0;font-weight:900;cursor:pointer">Leer unidad</button>
+                <button class="btn-ghost" id="backUnit13" data-screen="home" style="margin-top:8px">Volver</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="footer">Equipo Morado — Unidad 13 • Aplicación educativa</div>
+  </div>
+
+  <script>
+    /* ========= Funcionalidad: navegación, cálculos, ejemplos, TTS, historial ========= */
+
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+
+    function hideAllScreens(){ $$('.screen').forEach(s => s.classList.remove('active')); }
+    function showScreen(id){
+      hideAllScreens();
+      const el = document.getElementById(id);
+      if(el) el.classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // menu nav
+    document.getElementById('menu').addEventListener('click', e=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const screen = btn.dataset.screen;
+      if(screen) showScreen(screen);
+    });
+    // quick buttons in home
+    $$('.btn-primary[data-screen]').forEach(b => b.addEventListener('click', e=>{
+      const sc = e.currentTarget.dataset.screen;
+      if(sc) showScreen(sc);
+    }));
+
+    // Text-to-Speech
+    const synth = window.speechSynthesis;
+    function speak(text, opts = {}){
+      if(!synth) return;
+      try{ synth.cancel(); } catch(e){}
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'es-MX';
+      u.rate = opts.rate || 0.95;
+      u.pitch = opts.pitch || 1;
+      u.volume = 1;
+      const voices = synth.getVoices();
+      if(voices && voices.length){
+        // prefer a Spanish / female-like voice if available
+        const v = voices.find(v=>/female|mujer|girl/i.test(v.name)) 
+                  || voices.find(v=>v.lang && v.lang.includes('es')) 
+                  || voices[0];
+        if(v) u.voice = v;
+      }
+      synth.speak(u);
+    }
+
+    // Read current screen (title + first paragraph)
+    document.getElementById('readAll').addEventListener('click', ()=>{
+      const active = document.querySelector('.screen.active');
+      if(!active) return;
+      const title = active.querySelector('h2')?.textContent || '';
+      const p = active.querySelector('p')?.textContent || '';
+      speak(`${title}. ${p}`);
+    });
+
+    // History (localStorage)
+    const HIST_KEY = 'histAreas_final_v1';
+    function saveHistory(text){
+      try{
+        const arr = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+        arr.unshift(text);
+        localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0,60)));
+        renderHistory();
+      }catch(e){ console.warn(e) }
+    }
+    function renderHistory(){
+      const arr = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      const container = document.getElementById('history');
+      if(!container) return;
+      container.innerHTML = arr.length ? arr.map(i=>`<div class="hist-item">${i}</div>`).join('') : '<div class="hist-item">No hay registros</div>';
+    }
+    document.getElementById('clearHistoryNav').addEventListener('click', ()=>{
+      localStorage.removeItem(HIST_KEY);
+      renderHistory();
+    });
+    renderHistory();
+
+    // tiny celebration
+    function celebrateMini(){
+      const burst = document.createElement('div');
+      burst.style.position = 'fixed';
+      burst.style.left = '50%';
+      burst.style.top = '16%';
+      burst.style.transform = 'translateX(-50%)';
+      burst.style.zIndex = 9999;
+      burst.style.pointerEvents = 'none';
+      const colors = ['#ff67b0','#7fe7ff','#fff18a','#8ff4b1','#d9b7ff'];
+      for(let i=0;i<8;i++){
+        const dot = document.createElement('div');
+        dot.style.width='10px'; dot.style.height='10px'; dot.style.borderRadius='50%';
+        dot.style.background = colors[i % colors.length];
+        dot.style.position='absolute'; dot.style.left='50%'; dot.style.top='50%';
+        burst.appendChild(dot);
+        const dx = (Math.random()-0.5)*200;
+        const dy = -60 - Math.random()*120;
+        dot.animate([
+          {transform:'translate(-50%,-50%) scale(1)', opacity:1},
+          {transform:`translate(${dx}px, ${dy}px) scale(.6)`, opacity:0}
+        ], {duration:700 + Math.random()*300, easing:'ease-out'});
+      }
+      document.body.appendChild(burst);
+      setTimeout(()=> burst.remove(), 1000);
+    }
+
+    // safe number conversion
+    function nf(v){ const n = parseFloat(v); return Number.isFinite(n) ? n : 0; }
+
+    // ---------- Bind calculators + examples + read buttons ----------
+
+    // RECT
+    document.getElementById('calcRect').addEventListener('click', ()=>{
+      const b = nf($('#r_b').value);
+      const h = nf($('#r_h').value);
+      const area = Math.round((b*h)*1000)/1000;
+      const text = `Área: ${area} cm² ( ${b} × ${h} )`;
+      $('#outRect').textContent = text;
+      saveHistory(`Rectángulo — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egRect').addEventListener('click', ()=>{
+      $('#r_b').value = 15; $('#r_h').value = 10;
+      document.getElementById('calcRect').click();
+    });
+    document.getElementById('readRect').addEventListener('click', ()=> speak('Un rectángulo se calcula multiplicando la base por la altura. Base por altura.'));
+
+    // SQUARE
+    document.getElementById('calcSquare').addEventListener('click', ()=>{
+      const l = nf($('#s_l').value);
+      const area = Math.round((l*l)*1000)/1000;
+      const text = `Área: ${area} cm² ( ${l}² )`;
+      $('#outSquare').textContent = text;
+      saveHistory(`Cuadrado — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egSquare').addEventListener('click', ()=>{ $('#s_l').value = 6; document.getElementById('calcSquare').click(); });
+    document.getElementById('readSquare').addEventListener('click', ()=> speak('Un cuadrado tiene cuatro lados iguales. Multiplica el lado por sí mismo.'));
+
+    // RHOMBUS
+    document.getElementById('calcRhom').addEventListener('click', ()=>{
+      const D = nf($('#ro_D').value);
+      const d = nf($('#ro_d').value);
+      const area = Math.round(((D*d)/2)*1000)/1000;
+      const text = `Área: ${area} cm² ( (${D} × ${d}) ÷ 2 )`;
+      $('#outRhom').textContent = text;
+      saveHistory(`Rombo — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egRhom').addEventListener('click', ()=>{ $('#ro_D').value = 8; $('#ro_d').value = 4; document.getElementById('calcRhom').click(); });
+    document.getElementById('readRhom').addEventListener('click', ()=> speak('El rombo se calcula multiplicando las diagonales y dividiendo entre dos.'));
+
+    // PARALLELOGRAM (ROMBOIDE)
+    document.getElementById('calcPar').addEventListener('click', ()=>{
+      const b = nf($('#pa_b').value);
+      const h = nf($('#pa_h').value);
+      const area = Math.round((b*h)*1000)/1000;
+      const text = `Área: ${area} cm² ( ${b} × ${h} )`;
+      $('#outPar').textContent = text;
+      saveHistory(`Romboide — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egPar').addEventListener('click', ()=>{ $('#pa_b').value = 15; $('#pa_h').value = 30; document.getElementById('calcPar').click(); });
+    document.getElementById('readPar').addEventListener('click', ()=> speak('El romboide es base por altura, como un rectángulo inclinado.'));
+
+    // TRIANGLE
+    document.getElementById('calcTri').addEventListener('click', ()=>{
+      const b = nf($('#t_b').value);
+      const h = nf($('#t_h').value);
+      const area = Math.round(((b*h)/2)*1000)/1000;
+      const text = `Área: ${area} cm² ( (${b} × ${h}) ÷ 2 )`;
+      $('#outTri').textContent = text;
+      saveHistory(`Triángulo — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egTri').addEventListener('click', ()=>{ $('#t_b').value = 12; $('#t_h').value = 8; document.getElementById('calcTri').click(); });
+    document.getElementById('readTri').addEventListener('click', ()=> speak('El triángulo tiene la mitad del área de un rectángulo con la misma base y altura.'));
+
+    // CIRCLE
+    document.getElementById('calcCirc').addEventListener('click', ()=>{
+      const r = nf($('#c_r').value);
+      const area = Math.round((Math.PI * r * r)*1000)/1000;
+      const text = `Área: ${area} cm² (π × ${r}²)`;
+      $('#outCirc').textContent = text;
+      saveHistory(`Círculo — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egCirc').addEventListener('click', ()=>{ $('#c_r').value = 5; document.getElementById('calcCirc').click(); });
+    document.getElementById('readCirc').addEventListener('click', ()=> speak('El círculo se calcula multiplicando pi por el radio al cuadrado.'));
+
+    // POLYGON
+    document.getElementById('calcPoly').addEventListener('click', ()=>{
+      const n = nf($('#poly_n').value);
+      const a = nf($('#poly_a').value);
+      const ap = nf($('#poly_ap').value);
+      if(n < 3){ alert('El número de lados debe ser al menos 3'); return; }
+      const P = n * a;
+      const area = Math.round(((P * ap) / 2) * 1000)/1000;
+      const text = `Área: ${area} cm² (P=${P}, ap=${ap})`;
+      $('#outPoly').textContent = text;
+      saveHistory(`Polígono — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egPoly').addEventListener('click', ()=>{ $('#poly_n').value=6; $('#poly_a').value=4; $('#poly_ap').value=3.5; document.getElementById('calcPoly').click(); });
+    document.getElementById('readPoly').addEventListener('click', ()=> speak('El área del polígono regular es perímetro por apotema dividido entre dos.'));
+
+    // COMPOSED
+    document.getElementById('calcComp').addEventListener('click', ()=>{
+      const raw = ($('#comp_list').value || '').trim();
+      if(!raw){ alert('Escribe áreas separadas por comas, por ejemplo: 12,5,3'); return; }
+      const arr = raw.split(',').map(x => parseFloat(x.trim()) || 0);
+      const sum = Math.round(arr.reduce((s,v)=>s+v,0)*1000)/1000;
+      const text = `Área total: ${sum} cm² (suma)`;
+      $('#outComp').textContent = text;
+      saveHistory(`Compuesta — ${text}`);
+      celebrateMini();
+    });
+    document.getElementById('egComp').addEventListener('click', ()=>{ $('#comp_list').value='12,5,3'; document.getElementById('calcComp').click(); });
+    document.getElementById('readComp').addEventListener('click', ()=> speak('Para la figura compuesta, separa en partes fáciles, calcula cada área y suma todo.'));
+
+    // Unit13
+    document.getElementById('readUnit13').addEventListener('click', ()=> {
+      const text = 'Unidad trece. Zona: área del rectángulo, cuadrado, rombo, romboide, triángulo, polígono regular, círculo y figuras compuestas. Usa base, altura, lado, apotema y radio.';
+      speak(text);
+    });
+
+    // Back buttons (delegation)
+    document.body.addEventListener('click', e=>{
+      const b = e.target.closest('button');
+      if(!b) return;
+      if(b.dataset.screen && b.classList.contains('btn-ghost')) { showScreen(b.dataset.screen); }
+    });
+
+    // Enter triggers calculation on active screen
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        const active = document.querySelector('.screen.active');
+        if(!active) return;
+        const btn = active.querySelector('.btn-primary');
+        if(btn) btn.click();
+      }
+    });
+
+    // Init: show home
+    showScreen('home');
+
+    // Preload voices (some browsers lazy-load)
+    if(window.speechSynthesis && speechSynthesis.getVoices().length === 0){
+      speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    // Register SW (do not change SW/manifest as requested)
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker && navigator.serviceWorker.register('/service-worker.js').catch(()=>{/* ignore */});
+    }
+  </script>
+</body>
+</html>
